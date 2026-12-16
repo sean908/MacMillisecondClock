@@ -43,7 +43,7 @@ final class AboutPresenter {
         let info = bundle.infoDictionary ?? [:]
         let appName = info["CFBundleName"] as? String ?? "MacMillisecondClock"
         let version = info["CFBundleShortVersionString"] as? String ?? "0.4.0"
-        let build = info["CFBundleVersion"] as? String ?? "alpha.1"
+        let build = info["CFBundleVersion"] as? String ?? "alpha.2"
 
         return AboutPageContent(appName: appName, version: version, build: build)
     }

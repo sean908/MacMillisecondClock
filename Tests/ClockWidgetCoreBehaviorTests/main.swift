@@ -383,8 +383,8 @@ func testAboutPageDisplaysDefaultAppVersion() {
 
     expect(content.appName == "MacMillisecondClock", "about page should display the app name")
     expect(content.version == "0.4.0", "about page should use the 0.4.0 marketing version")
-    expect(content.build == "alpha.1", "about page should use the alpha.1 prerelease build")
-    expect(content.versionText == "Version v0.4.0-alpha.1", "about page should display the default prerelease version")
+    expect(content.build == "alpha.2", "about page should use the alpha.2 prerelease build")
+    expect(content.versionText == "Version v0.4.0-alpha.2", "about page should display the default prerelease version")
 }
 
 func testAboutPageDisplaysBuildNumberWhenAvailable() {
@@ -394,9 +394,9 @@ func testAboutPageDisplaysBuildNumberWhenAvailable() {
 }
 
 func testAboutPageFormatsPrereleaseBuildAsSemver() {
-    let content = AboutPageContent(appName: "Clock", version: "0.4.0", build: "alpha.1")
+    let content = AboutPageContent(appName: "Clock", version: "0.4.0", build: "alpha.2")
 
-    expect(content.versionText == "Version v0.4.0-alpha.1", "about page should format prerelease builds as semver")
+    expect(content.versionText == "Version v0.4.0-alpha.2", "about page should format prerelease builds as semver")
 }
 
 testDefaultSettingsUseMillisecondTimeFormat()

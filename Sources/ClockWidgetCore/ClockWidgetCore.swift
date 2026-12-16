@@ -604,7 +604,7 @@ public struct AboutPageContent: Equatable {
     }
 
     public static func defaultContent() -> AboutPageContent {
-        AboutPageContent(appName: "MacMillisecondClock", version: "0.4.0", build: "alpha.1")
+        AboutPageContent(appName: "MacMillisecondClock", version: "0.4.0", build: "alpha.2")
     }
 
     public var versionText: String {

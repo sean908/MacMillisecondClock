@@ -4,7 +4,7 @@ set -eu
 APP_NAME="MacMillisecondClock"
 BUNDLE_ID="eu.2088.MacMillisecondClock"
 APP_VERSION="0.4.0"
-APP_BUILD="alpha.1"
+APP_BUILD="alpha.2"
 CONFIGURATION="release"
 APP_DIR="dist/${APP_NAME}.app"
 CONTENTS_DIR="${APP_DIR}/Contents"
