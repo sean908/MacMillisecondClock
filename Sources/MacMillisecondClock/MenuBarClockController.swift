@@ -5,24 +5,32 @@ import ClockWidgetCore
 final class MenuBarClockController: NSObject {
     private let displayModel: ClockDisplayModel
     private let aboutPresenter: AboutPresenter
+    private let edgeSettingsMenu: EdgeSettingsMenuController
     private let statusItem: NSStatusItem
     private let isClockWindowVisible: () -> Bool
     private let showClockWindow: () -> Void
     private let hideClockWindow: () -> Void
+    private let menuOpened: () -> Void
+    private let menuClosed: () -> Void
 
     init(
         displayModel: ClockDisplayModel,
         aboutPresenter: AboutPresenter,
         isClockWindowVisible: @escaping () -> Bool,
         showClockWindow: @escaping () -> Void,
-        hideClockWindow: @escaping () -> Void
+        hideClockWindow: @escaping () -> Void,
+        menuOpened: @escaping () -> Void,
+        menuClosed: @escaping () -> Void
     ) {
         self.displayModel = displayModel
         self.aboutPresenter = aboutPresenter
+        self.edgeSettingsMenu = EdgeSettingsMenuController(displayModel: displayModel)
         self.statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         self.isClockWindowVisible = isClockWindowVisible
         self.showClockWindow = showClockWindow
         self.hideClockWindow = hideClockWindow
+        self.menuOpened = menuOpened
+        self.menuClosed = menuClosed
 
         super.init()
 
@@ -60,6 +68,9 @@ final class MenuBarClockController: NSObject {
         )
         visibilityItem.target = self
         menu.addItem(visibilityItem)
+
+        menu.addItem(.separator())
+        edgeSettingsMenu.addItems(to: menu)
 
         menu.addItem(.separator())
         menu.addItem(formatItem(title: "HH:mm:ss.SSS", format: "HH:mm:ss.SSS"))
@@ -151,7 +162,12 @@ final class MenuBarClockController: NSObject {
 
 extension MenuBarClockController: NSMenuDelegate {
     func menuWillOpen(_ menu: NSMenu) {
+        menuOpened()
         populate(menu)
+    }
+
+    func menuDidClose(_ menu: NSMenu) {
+        menuClosed()
     }
 }
 

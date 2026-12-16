@@ -3,6 +3,11 @@ import ClockWidgetCore
 
 final class ClockView: NSView {
     var contextMenuProvider: (() -> NSMenu)?
+    var dragBegan: ((NSPoint) -> Void)?
+    var dragMoved: ((NSPoint) -> Void)?
+    var dragEnded: (() -> Void)?
+    var pointerInsideChanged: ((Bool) -> Void)?
+    private var hoverTrackingArea: NSTrackingArea?
 
     var stringValue: String {
         get { textField.stringValue }
@@ -56,7 +61,38 @@ final class ClockView: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        window?.performDrag(with: event)
+        guard let window else { return }
+        dragBegan?(window.convertPoint(toScreen: event.locationInWindow))
+    }
+
+    override func mouseDragged(with event: NSEvent) {
+        guard let window else { return }
+        dragMoved?(window.convertPoint(toScreen: event.locationInWindow))
+    }
+
+    override func mouseUp(with event: NSEvent) {
+        dragEnded?()
+    }
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let hoverTrackingArea { removeTrackingArea(hoverTrackingArea) }
+        let area = NSTrackingArea(
+            rect: .zero,
+            options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
+            owner: self,
+            userInfo: nil
+        )
+        addTrackingArea(area)
+        hoverTrackingArea = area
+    }
+
+    override func mouseEntered(with event: NSEvent) {
+        pointerInsideChanged?(true)
+    }
+
+    override func mouseExited(with event: NSEvent) {
+        pointerInsideChanged?(false)
     }
 
     override func rightMouseDown(with event: NSEvent) {
@@ -74,6 +110,10 @@ final class ClockView: NSView {
     }
 
     func measuredTextSize() -> ClockTextMeasurer.Size {
+        if !stringValue.isEmpty {
+            let size = textField.intrinsicContentSize
+            return ClockTextMeasurer.Size(width: size.width, height: size.height)
+        }
         let attributed = NSAttributedString(
             string: stringValue.isEmpty ? "00:00:00.000" : stringValue,
             attributes: [.font: textField.font ?? NSFont.systemFont(ofSize: 34)]

@@ -14,6 +14,8 @@ MacMillisecondClock is a lightweight native macOS floating clock widget that dis
 - Custom time format presets and custom format input
 - Custom text color, font, and font size
 - Automatic widget resizing when text style changes
+- Optional desktop edge auto-hide with a hover-to-restore app icon
+- Optional snapping to the top edge of the frontmost app window underneath the clock
 - Native AppKit implementation with Swift Package Manager
 - `.app` packaging script with app icon support
 
@@ -34,6 +36,10 @@ Usage:
 - Drag the clock rectangle to move the widget.
 - Right-click the clock rectangle to open the context menu.
 - Use the menu to toggle pinning, change the time format, customize text color, choose a font, adjust font size, or quit.
+- Both the menu bar menu and the clock's right-click menu offer **Desktop Edge Auto-Hide** and **Window Edge Snap**. These are independent, default to off, and remember your choice after restarting.
+- With **Desktop Edge Auto-Hide** on, drag near any edge of the screen's usable area and release. The clock snaps to the edge, avoiding the menu bar and Dock, then hides after the selected delay. A 28 pt app icon remains at that edge; hover over it to restore the clock. Leaving the restored clock starts the delay again. Dragging or opening either menu pauses the countdown.
+- Choose **Auto-Hide Delay** (1, 3, 5, or 10 seconds; default 3) and **Edge Icon Opacity** (20%, 35%, or 50%; default 35%) in either menu. Changes take effect immediately and persist. Turning auto-hide off restores a collapsed clock. **Hide Clock Window** in the menu bar hides it without leaving a restore icon; use **Show Clock Window** to bring it back.
+- With **Window Edge Snap** on, drag the clock's bottom edge within 16 pt of the top of the frontmost normal app window underneath it. It snaps to that top edge while you slide horizontally, then releases when dragged more than 24 pt away. This setting does not change desktop auto-hide. Window detection reads window bounds and stacking order; it does not capture window contents.
 
 ## DIY: Build, Test, and Package
 

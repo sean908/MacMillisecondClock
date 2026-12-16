@@ -4,12 +4,16 @@ import ClockWidgetCore
 final class ClockWindowController: NSWindowController {
     private let displayModel: ClockDisplayModel
     private let aboutPresenter: AboutPresenter
+    private let edgeSettingsMenu: EdgeSettingsMenuController
     private let clockView = ClockView(frame: NSRect(x: 0, y: 0, width: 260, height: 74))
     private var activeFont: NSFont
+    private var appliedSettings: ClockSettings?
+    private var edgeBehavior: ClockEdgeBehaviorController!
 
     init(displayModel: ClockDisplayModel, aboutPresenter: AboutPresenter) {
         self.displayModel = displayModel
         self.aboutPresenter = aboutPresenter
+        self.edgeSettingsMenu = EdgeSettingsMenuController(displayModel: displayModel)
         self.activeFont = ClockWindowController.font(from: displayModel.settings)
 
         let window = NSWindow(
@@ -21,6 +25,7 @@ final class ClockWindowController: NSWindowController {
 
         super.init(window: window)
 
+        edgeBehavior = ClockEdgeBehaviorController(window: window)
         configureWindow(window)
         configureClockView()
         applySettings()
@@ -38,7 +43,7 @@ final class ClockWindowController: NSWindowController {
         window.isOpaque = false
         window.backgroundColor = ClockWindowController.hitTestBackgroundColor
         window.hasShadow = false
-        window.isMovableByWindowBackground = true
+        window.isMovableByWindowBackground = false
         window.delegate = self
         window.contentView = clockView
     }
@@ -47,11 +52,16 @@ final class ClockWindowController: NSWindowController {
         clockView.contextMenuProvider = { [weak self] in
             self?.makeContextMenu() ?? NSMenu()
         }
+        clockView.dragBegan = { [weak self] in self?.edgeBehavior.beginDragging(at: $0) }
+        clockView.dragMoved = { [weak self] in self?.edgeBehavior.drag(to: $0) }
+        clockView.dragEnded = { [weak self] in self?.edgeBehavior.endDragging() }
+        clockView.pointerInsideChanged = { [weak self] in self?.edgeBehavior.pointerInsideChanged($0) }
         NSFontManager.shared.target = self
         NSFontManager.shared.action = #selector(changeFont(_:))
     }
 
     private func updateClock(text: String) {
+        if appliedSettings != displayModel.settings { applySettings() }
         clockView.stringValue = text
         resizeWindowToFitClock()
     }
@@ -61,10 +71,23 @@ final class ClockWindowController: NSWindowController {
         activeFont = Self.font(from: settings)
         clockView.applyTextStyle(font: activeFont, color: Self.color(from: settings))
         window?.level = nsWindowLevel(for: WindowPinning.windowLevel(forPinnedState: settings.isPinned))
+        edgeBehavior.apply(settings)
+        appliedSettings = settings
     }
+
+    var isClockWindowShown: Bool { !edgeBehavior.isManuallyHidden }
+
+    func hideClockWindow() { edgeBehavior.hideManually() }
+
+    func showClockWindow() { edgeBehavior.showManually() }
+
+    func menuOpened() { edgeBehavior.menuOpened() }
+
+    func menuClosed() { edgeBehavior.menuClosed() }
 
     private func makeContextMenu() -> NSMenu {
         let menu = NSMenu()
+        menu.delegate = self
 
         let pinItem = NSMenuItem(
             title: "Pin",
@@ -74,6 +97,9 @@ final class ClockWindowController: NSWindowController {
         pinItem.target = self
         pinItem.state = displayModel.settings.isPinned ? .on : .off
         menu.addItem(pinItem)
+
+        menu.addItem(.separator())
+        edgeSettingsMenu.addItems(to: menu)
 
         menu.addItem(.separator())
         menu.addItem(formatItem(title: "HH:mm:ss.SSS", format: "HH:mm:ss.SSS"))
@@ -261,13 +287,7 @@ final class ClockWindowController: NSWindowController {
             return
         }
 
-        let newFrame = NSRect(
-            x: currentFrame.origin.x,
-            y: currentFrame.maxY - newSize.height,
-            width: newSize.width,
-            height: newSize.height
-        )
-        window.setFrame(newFrame, display: true)
+        edgeBehavior.resizeClock(to: newSize)
         clockView.frame = NSRect(origin: .zero, size: newSize)
     }
 
@@ -332,4 +352,9 @@ private final class FormatMenuItem: NSMenuItem {
 
 extension ClockWindowController: NSWindowDelegate {
     func windowWillClose(_ notification: Notification) {}
+}
+
+extension ClockWindowController: NSMenuDelegate {
+    func menuWillOpen(_ menu: NSMenu) { menuOpened() }
+    func menuDidClose(_ menu: NSMenu) { menuClosed() }
 }

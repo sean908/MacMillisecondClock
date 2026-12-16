@@ -19,14 +19,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             displayModel: model,
             aboutPresenter: aboutPresenter,
             isClockWindowVisible: { [weak windowController] in
-                windowController?.window?.isVisible ?? false
+                windowController?.isClockWindowShown ?? false
             },
             showClockWindow: { [weak windowController] in
-                windowController?.showWindow(nil)
-                windowController?.window?.orderFrontRegardless()
+                windowController?.showClockWindow()
             },
             hideClockWindow: { [weak windowController] in
-                windowController?.window?.orderOut(nil)
+                windowController?.hideClockWindow()
+            },
+            menuOpened: { [weak windowController] in
+                windowController?.menuOpened()
+            },
+            menuClosed: { [weak windowController] in
+                windowController?.menuClosed()
             }
         )
 
